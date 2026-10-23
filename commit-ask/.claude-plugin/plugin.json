@@ -1,0 +1,1 @@
+{ "name": "commit-ask", "version": "0.1.0", "description": "Asks before any git commit that Claude or a subagent runs; denies it unless you approve." }
