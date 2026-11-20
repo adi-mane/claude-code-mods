@@ -1,0 +1,1 @@
+{ "name": "fingers", "version": "0.1.0", "description": "Quick-open hints for URLs, paths, Jira keys, SHAs and IPs from the last messages: /fingers", "types": "./types/index.d.ts" }
