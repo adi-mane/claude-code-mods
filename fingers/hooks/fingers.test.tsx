@@ -87,3 +87,28 @@ test('a path opens resolved against the session folder', async ($, on) => {
   expect(calls.some(c => c.argv[0] === 'open' && c.argv[1] === '/repo/mods/x.js')).toBe(true)
   await ui.unmount()
 })
+
+test('a Jira key opens on the site set in jiraSite', { options: { jiraSite: 'https://example.atlassian.net' } }, async ($, on) => {
+  const calls: { argv: string[] }[] = []
+  engine(on, calls, [])
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.command.run({ command: 'fingers', args: '' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  // Order: url (a), path (s), sha (d), ip (f), jira (j).
+  await ui.input({ key: 'hint', text: 'j', kind: 'change' } as any)
+  expect(calls.some(c => c.argv[0] === 'open' && c.argv[1] === 'https://example.atlassian.net/browse/PROJ-1463')).toBe(true)
+  await ui.unmount()
+})
+
+test('with no Jira site set, a Jira key is copied', async ($, on) => {
+  const calls: { argv: string[] }[] = []
+  const copies: string[] = []
+  engine(on, calls, copies)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.command.run({ command: 'fingers', args: '' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.input({ key: 'hint', text: 'j', kind: 'change' } as any)
+  expect(copies).toContain('PROJ-1463')
+  expect(calls.some(c => c.argv[0] === 'open')).toBe(false)
+  await ui.unmount()
+})

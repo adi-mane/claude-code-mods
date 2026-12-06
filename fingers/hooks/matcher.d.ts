@@ -4,7 +4,8 @@ export type Match = {
   hint?: string; site?: string | null; needsCheck?: boolean; isAbs?: boolean; isWin?: boolean; line?: number; column?: number
 }
 export type Plan = { action: 'open' | 'copy' | 'reveal'; target: string; note?: string }
-export const JIRA_BASE: string
+export function setJiraSite(url: string | undefined): void
+export function jiraBaseUrl(): string
 export const ALPHABET: string
 export const KINDS: string[]
 export function stripAnsi(s: string): string

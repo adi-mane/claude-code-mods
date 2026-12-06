@@ -3,7 +3,16 @@
 // Pure JS with no host imports, so the mod and the node tests load the same
 // file.
 
-export const JIRA_BASE = "https://your-site.atlassian.net/browse/";
+// Jira site for ticket keys, from the mod's jiraSite setting. When it is
+// empty, keys are copied instead of opened.
+let jiraBase = "";
+export function setJiraSite(url) {
+  const u = String(url ?? "").trim().replace(/\/+$/, "");
+  jiraBase = !u ? "" : /\/browse$/.test(u) ? u + "/" : u + "/browse/";
+}
+export function jiraBaseUrl() {
+  return jiraBase;
+}
 export const ALPHABET = "asdfjklghqwertyuiopzxcvbnm";
 
 // Display and claim order. A span claimed by an earlier kind can't be matched
@@ -172,7 +181,7 @@ export function scan(text, opts = {}) {
           if (kind === "jira" && JIRA_DENY.has(m[1])) continue;
           const start = m.index;
           if (!take(start, start + s.length)) continue;
-          const value = kind === "jira" ? JIRA_BASE + s : s;
+          const value = kind === "jira" && jiraBase ? jiraBase + s : s;
           add({ kind, text: s, value, row, col: start, end: start + s.length, under: shadow(start, start + s.length), context: ctx(line, start, start + s.length) });
         }
       }
@@ -233,13 +242,13 @@ export function withHints(list, alphabet = ALPHABET) {
 export function plan(m, { mode = "open", reveal = false, remote = false, cwd = "", home = "" } = {}) {
   const copy = { action: "copy", target: m.text };
   if (mode === "copy") return copy;
-  if (m.kind === "url" || m.kind === "jira") return { action: "open", target: m.value };
+  if (m.kind === "url" || (m.kind === "jira" && m.value !== m.text)) return { action: "open", target: m.value };
   if (m.kind === "path" || m.kind === "fileline") {
     if (remote || m.isWin) return { ...copy, note: "path is on another machine" };
     const abs = resolvePath(m.value, cwd, home);
     return { action: reveal ? "reveal" : "open", target: abs };
   }
-  return copy; // sha, ip, guid
+  return copy; // sha, ip, guid, and Jira keys when no site is set
 }
 
 export function resolvePath(p, cwd, home) {

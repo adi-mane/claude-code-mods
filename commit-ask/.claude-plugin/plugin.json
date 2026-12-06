@@ -1,1 +1,8 @@
-{ "name": "commit-ask", "version": "0.1.0", "description": "Asks before any git commit that Claude or a subagent runs; denies it unless you approve." }
+{
+  "name": "commit-ask",
+  "version": "0.1.0",
+  "description": "Asks before any git commit that Claude or a subagent runs; denies it unless you approve.",
+  "author": { "name": "Aditya Mane" },
+  "license": "MIT",
+  "repository": "https://github.com/adi-mane/claude-code-mods"
+}

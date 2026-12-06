@@ -1,1 +1,17 @@
-{ "name": "fingers", "version": "0.1.0", "description": "Quick-open hints for URLs, paths, Jira keys, SHAs and IPs from the last messages: /fingers", "types": "./types/index.d.ts" }
+{
+  "name": "fingers",
+  "version": "0.2.0",
+  "description": "Quick-open hints for URLs, paths, Jira keys, SHAs and IPs from the last messages: /fingers",
+  "author": { "name": "Aditya Mane" },
+  "license": "MIT",
+  "repository": "https://github.com/adi-mane/claude-code-mods",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "jiraSite": {
+      "type": "string",
+      "title": "Jira site",
+      "description": "Your Jira site, e.g. https://your-site.atlassian.net. Ticket keys like PROJ-123 open there. Leave empty to copy keys instead.",
+      "default": ""
+    }
+  }
+}

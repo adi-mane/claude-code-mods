@@ -1,6 +1,7 @@
 // fingers for Claude Code: /fingers lists every URL, path, file:line, Jira key,
 // SHA, IP and GUID in the last messages and tool outputs, each with a letter
-// hint. Type the hint: lowercase opens it, uppercase (shift) copies it; 1, 2, 3
+// hint. Jira keys open on the site in the jiraSite setting (copied when it is
+// unset). Type the hint: lowercase opens it, uppercase (shift) copies it; 1, 2, 3
 // switch the mode to open, copy or reveal in Finder; Esc closes.
 // `/fingers copy` starts in copy mode; `/fingers 20` reads the last 20 messages.
 // Claude Code mods can't bind a global key, hence the command.
@@ -9,7 +10,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
 import type { Found, Mode, Picked } from '../types'
-import { scan, finalize, withHints, toCheck, plan, press } from './matcher.js'
+import { scan, finalize, withHints, toCheck, plan, press, setJiraSite } from './matcher.js'
 
 const PANE = 'fingers'
 const DEFAULT_MESSAGES = 8
@@ -38,7 +39,9 @@ function gather(messages: readonly any[], n: number): string {
   return parts.join('\n')
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  setJiraSite(typeof options.jiraSite === 'string' ? options.jiraSite : '')
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'fingers',

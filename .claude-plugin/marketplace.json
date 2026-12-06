@@ -1,0 +1,17 @@
+{
+  "name": "adi-mane-mods",
+  "owner": { "name": "Aditya Mane" },
+  "metadata": { "description": "Small Claude Code mods: commit-ask and fingers." },
+  "plugins": [
+    {
+      "name": "commit-ask",
+      "source": "./commit-ask",
+      "description": "Asks before any git commit that Claude or a subagent runs; denies it unless you approve."
+    },
+    {
+      "name": "fingers",
+      "source": "./fingers",
+      "description": "/fingers: letter hints for the URLs, paths, Jira keys and SHAs in the last messages; type one to open or copy it."
+    }
+  ]
+}
