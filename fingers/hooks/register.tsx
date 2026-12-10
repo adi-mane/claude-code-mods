@@ -97,9 +97,23 @@ export const register: Register = (on, options) => {
         $.ui.toast(`copied ${step.target.slice(0, 120)}`)
         return
       }
-      const argv = step.action === 'reveal' ? ['open', '-R', step.target] : ['open', step.target]
+      let action = step.action
+      let why = step.note
+      // An executable file runs when opened from a path someone else wrote
+      // (a repo listing, a web page), so show it in Finder instead.
+      if (action === 'open' && (m.kind === 'path' || m.kind === 'fileline')) {
+        const x = await $.process
+          .run(['/bin/sh', '-c', '[ -f "$1" ] && [ -x "$1" ]', 'sh', step.target], { timeoutMs: 4000 })
+          .catch(() => undefined)
+        if (x?.exitCode === 0) {
+          action = 'reveal'
+          why = 'it is executable, and opening would run it'
+        }
+      }
+      const argv = action === 'reveal' ? ['open', '-R', step.target] : ['open', step.target]
       const r = await $.process.run(argv).catch((err: unknown) => ({ exitCode: 1, stderr: String(err) }))
       if (r.exitCode !== 0) $.ui.toast(`fingers: couldn't open ${step.target.slice(0, 120)}`)
+      else if (mode !== 'reveal' && action === 'reveal' && why) $.ui.toast(`revealed in Finder instead of opening: ${why}`)
     }
 
     const typedInto = async (value: string) => {

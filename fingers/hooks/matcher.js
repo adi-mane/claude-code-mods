@@ -246,9 +246,18 @@ export function plan(m, { mode = "open", reveal = false, remote = false, cwd = "
   if (m.kind === "path" || m.kind === "fileline") {
     if (remote || m.isWin) return { ...copy, note: "path is on another machine" };
     const abs = resolvePath(m.value, cwd, home);
+    if (!reveal && runsWhenOpened(abs)) return { action: "reveal", target: abs, note: "opening it would run it" };
     return { action: reveal ? "reveal" : "open", target: abs };
   }
   return copy; // sha, ip, guid, and Jira keys when no site is set
+}
+
+// macOS runs these, or installs them, when they are opened rather than
+// showing them. fingers reveals them in Finder instead.
+const RUNS_WHEN_OPENED =
+  /\.(?:app|command|terminal|tool|workflow|action|prefpane|saver|qlgenerator|mdimporter|pkg|mpkg|mobileconfig|fileloc|inetloc|webloc|jar|scpt|scptd|applescript|osax|kext|systemextension)\/?$/i;
+export function runsWhenOpened(p) {
+  return RUNS_WHEN_OPENED.test(String(p ?? ""));
 }
 
 export function resolvePath(p, cwd, home) {

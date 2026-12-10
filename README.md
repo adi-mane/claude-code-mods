@@ -33,7 +33,10 @@ Jira keys open on your Jira site. Set it in `/config` under fingers
 (`jiraSite`, e.g. `https://your-site.atlassian.net`). Until you do, keys are
 copied.
 
-Opening uses macOS `open` and `pbcopy`, so fingers is for macOS.
+Opening uses macOS `open` and `pbcopy`, so fingers is for macOS. Files that
+macOS would run or install when opened (`.app`, `.command`, `.terminal`,
+`.workflow`, `.pkg`, ...) and executable files are revealed in Finder instead,
+since a path can come from a repo or page someone else wrote.
 
 ## Install
 
