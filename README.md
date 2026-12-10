@@ -14,7 +14,8 @@ It reads the command line roughly as a shell would, so it also catches git
 global options in front (`git -C dir commit`, `git -c "user.name=A B" commit`),
 commands after `&&`, `;` or `|`, and commands run through `sh -c`, `eval` or
 `$(...)`. A `git commit` that is only an argument, as in `grep "git commit"`,
-is not asked about. `--abort`, `--quit` and `--help` pass without asking.
+is not asked about. `--abort`, `--quit`, `-h` and `--help` pass without asking
+when they come directly after the subcommand (`git merge --abort`).
 
 It fails closed. A `git` behind a wrapper (`timeout 60 git commit`, `watch git
 pull`, or a tool it doesn't know) is still asked about. So is the whole line

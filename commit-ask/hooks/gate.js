@@ -18,7 +18,9 @@
 // Subcommands that create commits or move a branch onto new ones.
 export const GATED = ["commit", "merge", "revert", "cherry-pick", "am", "rebase", "pull"];
 
-// Flags that end the operation without creating anything.
+// Flags that end the operation without creating anything. They count only
+// directly after the subcommand: elsewhere they can be an option's value, as
+// in `git commit -m --abort`.
 const STOPS = new Set(["--abort", "--quit", "-h", "--help"]);
 
 // git global options whose value can be the next word.
@@ -204,7 +206,7 @@ function gitSub(words, k) {
   }
   const sub = words[k];
   if (!GATED.includes(sub)) return null;
-  if (words.slice(k + 1).some((w) => STOPS.has(w))) return null;
+  if (STOPS.has(words[k + 1])) return null;
   return sub;
 }
 
