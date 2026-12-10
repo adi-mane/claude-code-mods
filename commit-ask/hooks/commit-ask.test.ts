@@ -42,6 +42,15 @@ const TABLE: [string, string | null][] = [
   ['git commit-tree x', null],
   ['git merge --abort', null],
   ['git commit --help', null],
+  // Stop flags count only directly after the subcommand.
+  ['git commit -h', null],
+  ['git rebase --quit', null],
+  ['git -C repo merge --abort', null],
+  ['git cherry-pick --abort', null],
+  ['git commit -m --abort', 'commit'],
+  ['git commit -m x --help', 'commit'],
+  ['git merge feature --quit', 'merge'],
+  ["git commit -m '-h'", 'commit'],
 ]
 
 // An apostrophe in a heredoc body opens a quote that never closes; the split
@@ -93,6 +102,7 @@ const DROPPED_ON_PURPOSE = new Set([
   'git commit-tree x', // writes an object, moves no branch
   "echo it's; git commit-tree x",
   'git commit --help',
+  'git commit -h',
 ])
 
 test('everything the old regex asked about is still asked about', () => {
