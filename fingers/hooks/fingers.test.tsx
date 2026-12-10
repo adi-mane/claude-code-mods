@@ -146,3 +146,18 @@ test('an executable file is revealed in Finder instead of opened', async ($, on)
   expect(calls.some(c => c.argv.join(' ') === 'open /repo/bin/tool.sh')).toBe(false)
   await ui.unmount()
 })
+
+test('/fingers 0 reads one message, not the whole conversation', async ($, on) => {
+  const calls: { argv: string[] }[] = []
+  const messages = [
+    { role: 'assistant', text: 'old https://old.example.com/x', toolUses: [] },
+    { role: 'assistant', text: 'new https://new.example.com/y', toolUses: [] },
+  ]
+  engine(on, calls, [], { messages, exists: [] })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.command.run({ command: 'fingers', args: '0' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Button', text: /new\.example\.com/ })).toBeDefined()
+  expect(await ui.find({ type: 'Button', text: /old\.example\.com/ })).toBeUndefined()
+  await ui.unmount()
+})

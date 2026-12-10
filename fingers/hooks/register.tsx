@@ -54,7 +54,8 @@ export const register: Register = (on, options) => {
   on('command.run', { command: 'fingers' }, async ($, e) => {
     const words = e.args.trim().toLowerCase().split(/\s+/).filter(Boolean)
     const mode: Mode = words.includes('copy') ? 'copy' : words.includes('reveal') ? 'reveal' : 'open'
-    const n = Number(words.find(w => /^\d+$/.test(w)) ?? DEFAULT_MESSAGES)
+    // At least one: slice(-0) would read the whole conversation.
+    const n = Math.max(1, Number(words.find(w => /^\d+$/.test(w)) ?? DEFAULT_MESSAGES))
 
     const cwd = await $.session.cwd()
     const text = gather(await $.session.messages(), n)
