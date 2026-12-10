@@ -1,7 +1,7 @@
 // fingers matcher: finds URLs, paths, file:line refs, SHAs, IPs, Jira keys and
 // GUIDs in terminal text, dedupes them and gives each a short hint.
-// Pure JS with no host imports, so the mod and the node tests load the same
-// file.
+// Pure JS with no host imports, so the mod and its unit tests
+// (matcher.test.ts) load the same file.
 
 // Jira site for ticket keys, from the mod's jiraSite setting. When it is
 // empty, keys are copied instead of opened.
@@ -88,7 +88,7 @@ const OCTET = "(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
 const IP_RE = new RegExp(`(?<![\\w.])(?:${OCTET}\\.){3}${OCTET}(?:/\\d{1,2}|:\\d{1,5})?(?!\\w|\\.\\d)`, "g");
 const JIRA_RE = /(?<![\w\-/.])([A-Z][A-Z0-9]{1,14})-(\d{1,6})(?![\w\-])/g;
 const JIRA_DENY = new Set(
-  "UTF SHA ISO GPT TLS SSL AES RFC CVE HTTP IPV ARM MD PEP ES COVID BS EN IEC IEEE WCAG KB MS TCP UDP LTS RHEL OPUS SONNET HAIKU FABLE CLAUDE WIN SQL TSQL PII PCI SOC NIST X509 BASE PDF A4".split(" "),
+  "UTF SHA ISO GPT TLS SSL AES RFC CVE HTTP IPV ARM MD PEP ES COVID BS EN IEC IEEE WCAG KB MS TCP UDP LTS RHEL OPUS SONNET HAIKU FABLE CLAUDE WIN SQL TSQL PII PCI SOC NIST X509 BASE PDF A4 AZ DP MB H264 H265 MP".split(" "),
 );
 const FILE_EXT_DENY = /^(?:e\.g|i\.e|etc|vs|v\d+(?:\.\d+)*|\d+(?:\.\d+)+)$/i;
 
@@ -197,7 +197,9 @@ export function toCheck(found) {
 
 // Label for links people recognise by site.
 export function site(url) {
-  if (/^https?:\/\/[^/]*(outlook\.(office|office365|live)\.com|teams\.microsoft\.com|sharepoint\.com)/i.test(url)) return "outlook";
+  if (/^https?:\/\/[^/]*outlook\.(office|office365|live)\.com/i.test(url)) return "outlook";
+  if (/^https?:\/\/[^/]*teams\.(microsoft|live)\.com/i.test(url)) return "teams";
+  if (/^https?:\/\/[^/]*sharepoint\.com/i.test(url)) return "sharepoint";
   if (/^https?:\/\/(www\.)?claude\.ai\//i.test(url)) return "claude";
   if (/^https?:\/\/[^/]*atlassian\.net\//i.test(url)) return "jira";
   return null;
@@ -246,9 +248,18 @@ export function plan(m, { mode = "open", reveal = false, remote = false, cwd = "
   if (m.kind === "path" || m.kind === "fileline") {
     if (remote || m.isWin) return { ...copy, note: "path is on another machine" };
     const abs = resolvePath(m.value, cwd, home);
+    if (!reveal && runsWhenOpened(abs)) return { action: "reveal", target: abs, note: "opening it would run it" };
     return { action: reveal ? "reveal" : "open", target: abs };
   }
   return copy; // sha, ip, guid, and Jira keys when no site is set
+}
+
+// macOS runs these, or installs them, when they are opened rather than
+// showing them. fingers reveals them in Finder instead.
+const RUNS_WHEN_OPENED =
+  /\.(?:app|command|terminal|tool|workflow|action|prefpane|saver|qlgenerator|mdimporter|pkg|mpkg|mobileconfig|fileloc|inetloc|webloc|jar|scpt|scptd|applescript|osax|kext|systemextension)\/?$/i;
+export function runsWhenOpened(p) {
+  return RUNS_WHEN_OPENED.test(String(p ?? ""));
 }
 
 export function resolvePath(p, cwd, home) {

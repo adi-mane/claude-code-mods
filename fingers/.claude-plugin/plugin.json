@@ -1,6 +1,6 @@
 {
   "name": "fingers",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Quick-open hints for URLs, paths, Jira keys, SHAs and IPs from the last messages: /fingers",
   "author": { "name": "Aditya Mane" },
   "license": "MIT",
