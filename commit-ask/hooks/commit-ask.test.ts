@@ -44,8 +44,71 @@ const TABLE: [string, string | null][] = [
   ['git commit --help', null],
 ]
 
+// An apostrophe in a heredoc body opens a quote that never closes; the split
+// can't be trusted after it, so the raw line decides.
+const UNCLOSED: [string, string | null][] = [
+  ["cat > m.txt <<'EOF'\nDon't break\nEOF\ngit commit -F m.txt", 'commit'],
+  ["cat <<EOF > msg\nit's done\nEOF\ngit -C repo merge topic", 'merge'],
+  ["echo don't; git pull", 'pull'],
+  ['echo "unclosed; git revert HEAD', 'revert'],
+  ['x=$(cat m; git cherry-pick abc', 'cherry-pick'],
+  ["echo it's; git commit-tree x", null],
+  ["echo it's; git status", null],
+]
+
+// Wrappers in front of git, known or not, and commands handed over as one word.
+const WRAPPED: [string, string | null][] = [
+  ['timeout 60 git commit -m x', 'commit'],
+  ['timeout -s KILL 5m git pull --rebase', 'pull'],
+  ['gtimeout 30 git merge feature', 'merge'],
+  ['watch git pull', 'pull'],
+  ['watch -n 5 "git pull"', 'pull'],
+  ["timeout 9 bash -c 'git commit -m x'", 'commit'],
+  ['flock /tmp/l git rebase main', 'rebase'],
+  ['some-new-wrapper --flag git commit -m x', 'commit'],
+  ['timeout 60 git status', null],
+  ['watch "git status"', null],
+]
+
 test('finds the git commands that create commits', () => {
   for (const [cmd, want] of TABLE) expect([cmd, gatedGit(cmd)]).toEqual([cmd, want])
+})
+
+test('an unclosed quote before git does not hide it', () => {
+  for (const [cmd, want] of UNCLOSED) expect([cmd, gatedGit(cmd)]).toEqual([cmd, want])
+})
+
+test('git behind timeout, watch or an unknown wrapper is still asked about', () => {
+  for (const [cmd, want] of WRAPPED) expect([cmd, gatedGit(cmd)]).toEqual([cmd, want])
+})
+
+// The matcher commit-ask 0.1.0 used. Everything it asked about must still be
+// asked about, except the cases dropped on purpose (listed below).
+const OLD = /\bgit(?:\s+(?:-[cC]\s+\S+|--[\w-]+(?:=\S+)?))*\s+commit\b/
+const DROPPED_ON_PURPOSE = new Set([
+  'grep -rn "git commit" docs/', // only an argument
+  'echo "run git commit later"',
+  'printf "%s" "git commit"',
+  'git add -A # then git commit later', // a comment
+  'git commit-tree x', // writes an object, moves no branch
+  "echo it's; git commit-tree x",
+  'git commit --help',
+])
+
+test('everything the old regex asked about is still asked about', () => {
+  const corpus = [
+    ...TABLE, ...UNCLOSED, ...WRAPPED,
+    ['nice -n 5 git commit -m x'], ['caffeinate -i git commit'], ['noglob git commit -m x'],
+    ['git commit -m "Don\'t panic"'], ["git commit -m 'it'\"'\"'s'"],
+    ["git add a && git commit -m \"$(cat <<'EOF'\nIt's fixed\nEOF\n)\""],
+    ['cd repo; git --no-pager commit --amend --no-edit'], ['git -C "a b" commit -q'],
+    ['echo git commit'], ['make && git commit -am wip || true'],
+  ].map((row) => row[0] as string)
+  for (const cmd of corpus) {
+    if (!OLD.test(cmd)) continue
+    const want = DROPPED_ON_PURPOSE.has(cmd) ? null : 'gated'
+    expect([cmd, gatedGit(cmd) ? 'gated' : null]).toEqual([cmd, want])
+  }
 })
 
 // Stands for the engine: answers $.ui.ask (an AskUserQuestion call) with

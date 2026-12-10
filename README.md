@@ -16,6 +16,11 @@ commands after `&&`, `;` or `|`, and commands run through `sh -c`, `eval` or
 `$(...)`. A `git commit` that is only an argument, as in `grep "git commit"`,
 is not asked about. `--abort`, `--quit` and `--help` pass without asking.
 
+It fails closed. A `git` behind a wrapper (`timeout 60 git commit`, `watch git
+pull`, or a tool it doesn't know) is still asked about. So is the whole line
+when a quote never closes, such as an apostrophe in a heredoc body before the
+commit.
+
 It can't see git aliases (`git ci`) or scripts that run git themselves.
 
 ## fingers
