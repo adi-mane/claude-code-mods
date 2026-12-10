@@ -6,7 +6,7 @@
     {
       "name": "commit-ask",
       "source": "./commit-ask",
-      "description": "Asks before any git commit that Claude or a subagent runs; denies it unless you approve."
+      "description": "Asks before any git commit, merge, revert, cherry-pick, am, rebase or pull that Claude or a subagent runs; denies it unless you approve."
     },
     {
       "name": "fingers",

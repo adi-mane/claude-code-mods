@@ -4,11 +4,19 @@ Two small mods for Claude Code.
 
 ## commit-ask
 
-Claude asks before any `git commit` runs, whether Claude or one of its
-subagents started it. You pick **Commit** or **Don't commit**, or type a note
-that goes back to Claude. If nobody answers, the commit is denied.
+Claude asks before any git command that can create commits runs, whether
+Claude or one of its subagents started it: `commit`, `merge`, `revert`,
+`cherry-pick`, `am`, `rebase` and `pull`. You pick **Commit** or **Don't
+commit**, or type a note that goes back to Claude. If nobody answers, the
+command is denied.
 
-It matches `git commit` with global options in front too (`git -C dir commit`).
+It reads the command line roughly as a shell would, so it also catches git
+global options in front (`git -C dir commit`, `git -c "user.name=A B" commit`),
+commands after `&&`, `;` or `|`, and commands run through `sh -c`, `eval` or
+`$(...)`. A `git commit` that is only an argument, as in `grep "git commit"`,
+is not asked about. `--abort`, `--quit` and `--help` pass without asking.
+
+It can't see git aliases (`git ci`) or scripts that run git themselves.
 
 ## fingers
 
@@ -49,6 +57,7 @@ plugin.
 ## Tests
 
 ```
+claude plugin test ./commit-ask
 claude plugin test ./fingers
 ```
 
